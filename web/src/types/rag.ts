@@ -6,6 +6,7 @@ export interface Source {
 }
 
 export interface AskResponse {
+    found  : boolean;
     answer : string;
     sources: Source[];
 }
