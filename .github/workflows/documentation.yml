@@ -16,7 +16,7 @@ permissions:
   contents: write
   pull-requests: write
 
-job:
+jobs:
   documentation:
     uses: Digao791/AI-Agents/.github/workflows/documentation.yml@main
     with:
