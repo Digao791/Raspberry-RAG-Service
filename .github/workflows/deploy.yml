@@ -1,0 +1,25 @@
+name: Build and Deploy
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  deploy:
+    uses: Digao791/Raspberry-Server/.github/workflows/deploy-pi.yml@main
+    with:
+      deploy-target: raspberry-rag-service
+      images: |
+        [
+          { "name": "raspberry-rag-service-api", "dockerfile": "infra/Dockerfile.api" },
+          { "name": "raspberry-rag-service-web", "dockerfile": "infra/deploy/Dockerfile.web" }
+        ]
+    secrets: inherit
