@@ -19,6 +19,20 @@ Single-page UI to ask questions about the homelab documentation.
 | `src/types/rag.ts` | `AskResponse` / `Source`, mirror the backend models |
 | `public/raspberry.png` | 34×34 pixel-art raspberry, shown at 3× with `image-rendering: pixelated` |
 
+## Request flow
+
+`askQuestion()` sends the trimmed question to the backend and throws a status-based error if the HTTP response is not successful:
+
+```typescript
+const response = await fetch('/api/ask', {
+  method: 'POST',
+  headers: {'Content-Type': 'application/json'},
+  body: JSON.stringify({ question })
+});
+```
+
+The UI disables submission for fewer than three characters and renders provider or network errors without a stale answer card. A successful response is stored in `AskResponse`; `found === false` changes the Raspberry mood and suppresses the sources list.
+
 ## UI states
 
 `mood` drives the raspberry animation:
@@ -33,9 +47,9 @@ Animations use `steps(10)` for a sprite-like look, restart via `key={runs}`, and
 
 ## Run locally
 
-```powershell
+```bash
 cd web
-npm install
+npm ci
 npm run dev        # http://localhost:5173
 ```
 
