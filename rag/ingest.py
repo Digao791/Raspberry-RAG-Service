@@ -36,8 +36,6 @@ def load_pages(pdf_path: Path) -> list[dict]:
 
 def main():
     pages = load_pages(PDF_PATH)
-    #print_infos(pages)
-
     results = split_large(chunk_by_section(pages))
 
     model = get_model()
@@ -46,7 +44,7 @@ def main():
 
     print("Shape:", vectors.shape)
     print("Normas:", np.linalg.norm(vectors, axis=1)[:3])
-    print("Primeiro vetor (5 valores):", vectors[0][:5])
+    print("First vector (5 valores):", vectors[0][:5])
 
 if __name__ == "__main__":
     main()

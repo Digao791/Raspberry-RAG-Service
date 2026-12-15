@@ -1,0 +1,14 @@
+[
+  {"q": "Why do the drives need a USB hub with its own power supply?", "expected": ["3.1 "]},
+  {"q": "How do I renew the HTTPS certificate when it expires?", "expected": ["15.2 "]},
+  {"q": "How do I make Windows trust my homelab certificates?", "expected": ["8.5 "]},
+  {"q": "Why doesn't UFW block ports published by Docker containers?", "expected": ["9.3 "]},
+  {"q": "How is SSH password login disabled?", "expected": ["7.3 ", "7.2 "]},
+  {"q": "Where does Docker store its data and how are container logs limited?", "expected": ["6.2 "]},
+  {"q": "How are brute-force login attempts blocked?", "expected": ["10.1 "]},
+  {"q": "Do the containers start again by themselves after a reboot?", "expected": ["6.4 ", "14.1 "]},
+  {"q": "How does a GitHub Actions workflow reach the Pi to deploy?", "expected": ["12.", "12.1 "]},
+  {"q": "How do I publish a new project under its own .local name?", "expected": ["13.", "13.9 ", "13.10 ", "13.1 "]},
+  {"q": "Which kernel parameters were hardened?", "expected": ["10.3 "]},
+  {"q": "How is the external hard drive mounted automatically at boot?", "expected": ["5.3 ", "14.1 "]}
+]

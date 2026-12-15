@@ -1,6 +1,6 @@
 import re
 
-HEADING = re.compile(r"\d+(\.|\.\d+) [A-Z].*[^.\s]")
+HEADING = re.compile(r"\d+(\.|\.\d+) [A-Z].*[^.\s-]")
 
 def chunk_by_section(pages : list[dict]) -> list[dict]:
     chunks = []
@@ -51,7 +51,7 @@ def split_large(chunks : list[dict],
                 
             part_lines.append(line)
             size += len(line) + 1
-            
+
         if part_lines:
             result.append({**chunk, "part" : part, "text" : "\n".join(part_lines)})
     return result
