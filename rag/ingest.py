@@ -1,6 +1,7 @@
 from pypdf import PdfReader
 from pathlib import Path
 import re
+from rag.chunking import split_large, chunk_by_section
 
 PDF_PATH = Path(__file__).resolve().parent.parent \
     /"data"/"HomeLab-Raspberry-Pi-Documentation.pdf"
@@ -33,7 +34,12 @@ def load_pages(pdf_path: Path) -> list[dict]:
 
 def main():
     pages = load_pages(PDF_PATH)
-    print_infos(pages)
+    #print_infos(pages)
+
+    results = split_large(chunk_by_section(pages))
+    print(len(results))
+    print(max(len(c["text"]) for c in results))
+    print(min(len(c["text"]) for c in results))
 
 if __name__ == "__main__":
     main()
