@@ -21,6 +21,7 @@ class Source(BaseModel):
 
 
 class AskResponse(BaseModel):
+    found: bool
     answer: str
     sources: list[Source]
 
@@ -46,4 +47,8 @@ def ask_question(req: AskRequest) -> AskResponse:
         answer = ask(req.question, results, state["client"])
     except Exception as exc:
         raise HTTPException(status_code=502, detail="LLM provider error") from exc
-    return AskResponse(answer=answer, sources=[Source(**r) for r in results])
+
+    found = not answer.strip().startswith("NOT_FOUND")
+    if not found:
+        answer = "The documentation doesn't cover this question."
+    return AskResponse(found=found, answer=answer, sources=[Source(**r) for r in results])
