@@ -57,14 +57,9 @@ Summing all 384 terms gives **0.841** (about 32.8 degrees). The same chunk again
 
 ## Note on score values
 
-Across all 87 chunks, pairwise cosines range from 0.446 to 0.904. Scores never get close to 0, so rank and the gap between the top results matter more than the absolute value.
-
-## Note on score values
-
-Across all 87 chunks, pairwise cosines range from 0.446 to 0.904. Scores never get ...
-
-This is known as anisotropy: embedding models place vectors in a narrow cone instead of
-spreading them over the whole sphere, because contrastive training only rewards ranking the
-positive above the negatives. Example: "How do I install Kubernetes on the Pi?" (not covered
-by the docs) still scored 0.729 for its top chunk. A fixed score threshold cannot detect
-missing answers; the system prompt's "say so instead of guessing" rule handles that.
+The numeric values in the example illustrate the dot-product calculation; they are not a
+current retrieval benchmark. Similarity scores can cluster in a narrow range (anisotropy),
+so rank and the gap between results matter more than the absolute value. An uncovered
+question may still retrieve a plausible-looking chunk. A fixed score threshold cannot
+reliably detect missing answers; the system prompt requires the model to reply `NOT_FOUND`
+instead of supplying unsupported information.

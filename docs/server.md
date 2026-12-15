@@ -12,6 +12,32 @@ FastAPI service that exposes the RAG pipeline over HTTP.
 
 `lifespan` loads the embedding model, the index (`index/chunks.json` + `index/vectors.npy`) and the Groq client once, before the first request.
 
+The startup sequence is implemented in [`server/api.py`](../server/api.py):
+
+```python
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    state["model"] = get_model()
+    state["chunks"], state["vectors"] = load_index()
+    state["client"] = Groq()
+    yield
+    state.clear()
+```
+
+`GROQ_API_KEY` must be present for `Groq()` to authenticate provider requests. The index must exist before startup; Docker builds create it automatically with `python -m rag.ingest`.
+
+```mermaid
+flowchart LR
+    UI["React UI"] -->|"POST /api/ask"| API["FastAPI"]
+    API --> Retrieve["rag.search.search"]
+    Retrieve --> Index["index vectors and chunks"]
+    Retrieve --> Generate["rag.answer.ask"]
+    Generate -->|"Groq API"| LLM["openai/gpt-oss-120b"]
+    LLM --> Generate
+    Generate --> API
+    API -->|"JSON"| UI
+```
+
 ## Endpoints
 
 | Method | Path | Description |
@@ -40,10 +66,20 @@ FastAPI service that exposes the RAG pipeline over HTTP.
 
 ## Run locally
 
-```powershell
-python -m rag.ingest                      # build index/ (once, or after chunking changes)
-$env:GROQ_API_KEY = "gsk_..."             # never commit the key
-uvicorn server.api:app --reload --port 8000
+```bash
+python -m rag.ingest
+export GROQ_API_KEY="<your-key>"  # never commit the key
+uvicorn server.api:app --reload --host 0.0.0.0 --port 8000
 ```
 
 Interactive docs: http://localhost:8000/docs
+
+## Container deployment
+
+The root [`compose.yml`](../compose.yml) builds the API and web containers locally:
+
+- `api`: builds `infra/Dockerfile.api`, runs ingestion, and exposes port 8000.
+- `web`: builds `infra/Dockerfile.web`, exposes port 8080, and depends on the API.
+- Nginx forwards `/api/` requests to `http://api:8000` in the local compose network.
+
+The deployment compose file in `infra/deploy/compose.yml` uses prebuilt GHCR images and an external `proxy` network. The API container requires `GROQ_API_KEY` in the deployment environment.

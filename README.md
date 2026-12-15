@@ -1,12 +1,24 @@
 # Raspberry RAG Service
 
-A local retrieval pipeline that converts a PDF documentation source into searchable semantic chunks and provides an interactive command-line search interface.
+A local retrieval pipeline that converts a PDF documentation source into searchable semantic chunks and serves it through a FastAPI backend and React web interface.
 
 ## Overview
 
 The project extracts text from `data/HomeLab-Raspberry-Pi-Documentation.pdf`, splits it into section-based chunks, embeds each chunk with FastEmbed, and stores the vectors and chunk metadata locally. Searches use cosine similarity to rank the most relevant chunks.
 
 The implementation requires Python 3.13.
+
+## Interfaces
+
+The project provides three ways to use the same retrieval implementation:
+
+| Interface | Entry point | Purpose |
+| --- | --- | --- |
+| Web UI | `web/` | Submit questions and display a Markdown answer with source metadata |
+| HTTP API | `server/api.py` | Health check and retrieval-augmented question answering |
+| Terminal | `rag/search.py` and `rag/answer.py` | Inspect ranked chunks or answer a question through the Groq client |
+
+FastAPI loads the embedding model, generated index, and Groq client during application startup. The React UI calls `POST /api/ask`; in development Vite proxies `/api` to port 8000, while the production Nginx configuration proxies it to the API container.
 
 ## System Flow
 
@@ -48,6 +60,8 @@ The dependencies are:
 | `pypdf` | Read and extract text from the PDF |
 | `fastembed` | Download and run the embedding model |
 | `numpy` | Normalize vectors and calculate similarity scores |
+| `groq` | Send questions and retrieved excerpts to the hosted generation model |
+| `fastapi` / `uvicorn` | Expose the RAG pipeline over HTTP |
 
 ## Build the Index
 
@@ -154,16 +168,59 @@ The index is created in `index/` and is ignored by Git:
 
 The JSON and NumPy files must be kept together because loading the search index depends on matching row positions in `vectors.npy` and entries in `chunks.json`.
 
+## Run the Web Application
+
+Set a Groq API key and start the API and web containers:
+
+```bash
+printf 'GROQ_API_KEY=<your-key>\n' > .env
+docker compose up --build
+```
+
+The API is exposed on port 8000 and the web UI on port 8080. The API image runs `python -m rag.ingest` during its build, so the index is generated from `data/HomeLab-Raspberry-Pi-Documentation.pdf` without requiring a pre-generated index in the repository.
+
+For local frontend development:
+
+```bash
+cd web
+npm ci
+npm run dev
+```
+
+Keep the FastAPI service available at `http://localhost:8000`; `web/vite.config.ts` proxies `/api` requests to it.
+
+## Evaluate Retrieval
+
+Run the source-section retrieval evaluation after building the index:
+
+```bash
+python -m rag.evaluate
+```
+
+It reports hit@1, hit@4, and MRR for the questions in `data/eval.json`. These metrics describe retrieval ranking only; they do not exercise the Groq generation response.
+
 ## Project Structure
 
 ```text
 data/
   HomeLab-Raspberry-Pi-Documentation.pdf
+  eval.json
 rag/
   chunking.py
   embeddings.py
   ingest.py
   search.py
+  answer.py
+  evaluate.py
+server/
+  api.py
+web/
+  src/
+  public/
+infra/
+  Dockerfile.api
+  Dockerfile.web
+docs/
 index/
   vectors.npy
   chunks.json
@@ -171,7 +228,7 @@ index/
 
 ## Limitations
 
-- There is no HTTP API or web interface; the implemented interface is an interactive terminal.
 - Search quality depends on PDF text extraction and the recognized heading pattern.
 - The model and package downloads require network access on first use.
 - No relevance threshold is applied: the search always returns up to the requested number of matches, or fewer if fewer chunks exist.
+- Groq generation requires `GROQ_API_KEY`; provider/network failures are returned as HTTP 502 responses.
