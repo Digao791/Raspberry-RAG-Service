@@ -2,6 +2,8 @@ from pypdf import PdfReader
 from pathlib import Path
 import re
 from rag.chunking import split_large, chunk_by_section
+from rag.embeddings import get_model, build_index, save_index 
+import numpy as np
 
 PDF_PATH = Path(__file__).resolve().parent.parent \
     /"data"/"HomeLab-Raspberry-Pi-Documentation.pdf"
@@ -37,9 +39,14 @@ def main():
     #print_infos(pages)
 
     results = split_large(chunk_by_section(pages))
-    print(len(results))
-    print(max(len(c["text"]) for c in results))
-    print(min(len(c["text"]) for c in results))
+
+    model = get_model()
+    vectors = build_index(results, model)
+    save_index(results, vectors)
+
+    print("Shape:", vectors.shape)
+    print("Normas:", np.linalg.norm(vectors, axis=1)[:3])
+    print("Primeiro vetor (5 valores):", vectors[0][:5])
 
 if __name__ == "__main__":
     main()
