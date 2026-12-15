@@ -1,0 +1,25 @@
+name : Documentation Agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Documentation execution mode
+        type: choice
+        default: incremental
+        options:
+          - incremental
+          - full
+          - audit
+
+permissions:
+  contents: write
+  pull-requests: write
+
+job:
+  documentation:
+    uses: Digao791/AI-Agents/.github/workflows/documentation.yml@main
+    with:
+      mode : ${{ inputs.mode || 'incremental'}}
+    secrets:
+      COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
