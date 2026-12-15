@@ -7,7 +7,7 @@ MODEL = "openai/gpt-oss-120b"
 SYSTEM = (
     "You answer questions about a Raspberry Pi homelab using only the documentation "
     "excerpts provided in <excerpt> tags. Cite the page for each fact, like (p. 48). "
-    "If the excerpts don't contain the answer, say so plainly instead of guessing."
+    "If the excerpts don't contain the answer, reply with exactly NOT_FOUND and nothing else."
 )
 
 def build_context(results: list[dict]) -> str:
