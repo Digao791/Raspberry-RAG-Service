@@ -1,0 +1,22 @@
+services:
+  api:
+    image: ghcr.io/digao791/raspberry-rag-service-api:latest
+    container_name: raspberry-rag-service-api
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:?set GROQ_API_KEY in .env}
+    mem_limit: 512m
+    restart: unless-stopped
+
+  web:
+    image: ghcr.io/digao791/raspberry-rag-service-web:latest
+    container_name: raspberry-rag-service-web
+    depends_on:
+      - api
+    networks:
+      - default
+      - proxy
+    restart: unless-stopped
+
+networks:
+  proxy:
+    external: true
